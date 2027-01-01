@@ -1,0 +1,24 @@
+// 부위 고치기 창: 동그라미를 끌고 크기를 바꾼다
+import { h, toast } from '../../lib/ui.js';
+import { t } from './words.js'; import { url } from './store.js'; import { find, guess, KINDS } from './find.js'; import { headOf } from './stage.js';
+const NS = 'http://www.w3.org/2000/svg';
+export function edit(p) {
+  return new Promise(ok => {
+    let parts = structuredClone(p.parts), faces = p.faces || [], fi = 0, sel = null, test = false, base;
+    const svg = document.createElementNS(NS, 'svg'), img = document.createElementNS(NS, 'image'), g = document.createElementNS(NS, 'g'); img.setAttribute('href', url(p)); img.setAttribute('width', p.w); img.setAttribute('height', p.h); svg.append(img, g);
+    const view = () => { const e = headOf(parts), W = Math.min(p.w, e.rx * 3.2), H = Math.min(p.h, e.ry * 2.7), x = Math.max(0, Math.min(p.w - W, e.x - W / 2)), y = Math.max(0, Math.min(p.h - H, e.y - H / 2)); return p.ready || faces.length ? [x, y, W, H] : [0, 0, p.w, p.h]; };
+    let vb = view();
+    const draw = () => { svg.setAttribute('viewBox', vb.join(' ')); const u = Math.max(vb[2], vb[3]) / 100; g.replaceChildren(...parts.flatMap(q => { const c = document.createElementNS(NS, 'circle'), x = document.createElementNS(NS, 'text'); c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); c.setAttribute('r', q.r); c.setAttribute('stroke-width', u * .7); c.dataset.k = q.k; c.setAttribute('class', q.k === sel ? 'on' : ''); const L = q.k === 'eye1' || q.k === 'brow'; x.setAttribute('x', q.x + (q.r + u) * (L ? -1 : 1)); x.setAttribute('y', q.y + u); x.style.textAnchor = L ? 'end' : 'start'; x.setAttribute('font-size', u * 3.2); x.setAttribute('stroke-width', u * .8); x.textContent = t(q.k); return [c, x]; })); for (const b of chips.children) b.setAttribute('aria-pressed', String((b.dataset.k || null) === sel)); size.value = 100; base = structuredClone(parts); lab.textContent = sel ? t('one', { k: t(sel) }) : t('allSize'); alt.hidden = faces.length < 2; alt.textContent = t('other', { i: fi + 1, n: faces.length }); };
+    const at = e => { const m = svg.getScreenCTM().inverse(), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return q; };
+    let d = null; svg.onpointerdown = e => { const q = at(e); const hit = parts.map(c => [Math.hypot(c.x - q.x, c.y - q.y) / (c.r * 1.25), c.k]).sort((a, b) => a[0] - b[0])[0]; sel = hit[0] < 1 ? hit[1] : null; d = { q, was: structuredClone(parts) }; svg.setPointerCapture(e.pointerId); draw(); };
+    svg.onpointermove = e => { if (!d) return; const q = at(e), dx = q.x - d.q.x, dy = q.y - d.q.y; parts = d.was.map(c => !sel || c.k === sel ? { ...c, x: Math.max(0, Math.min(p.w, c.x + dx)), y: Math.max(0, Math.min(p.h, c.y + dy)) } : c); draw(); }; svg.onpointerup = svg.onpointercancel = () => { d = null; };
+    const lab = h('label', { htmlFor: 'psize' }), size = h('input', { id: 'psize', type: 'range', min: 40, max: 250, value: 100, oninput: () => { const k = size.value / 100, e = headOf(base); parts = base.map(c => sel ? (c.k === sel ? { ...c, r: c.r * k } : c) : { ...c, x: e.x + (c.x - e.x) * k, y: e.y + (c.y - e.y) * k, r: c.r * k }); const b = base, v = size.value; draw(); base = b; size.value = v; }, onchange: () => draw() });
+    const chips = h('div.chips', {}, h('button', { onclick: () => { sel = null; draw(); } }, t('pickAll')), KINDS.map(k => h('button', { 'data-k': k, onclick: () => { sel = k; draw(); } }, t(k))));
+    const alt = h('button.btn', { onclick: () => { fi = (fi + 1) % faces.length; parts = structuredClone(faces[fi]); sel = null; vb = view(); draw(); } });
+    const redo = h('button.btn', { onclick: async () => { redo.disabled = true; try { const i = new Image(); i.src = url(p); await i.decode(); const f = await find(i, p.w, p.h); if (f.length) { faces = f; fi = 0; parts = structuredClone(f[0]); sel = null; vb = view(); draw(); } else toast(t('nope')); } catch { toast(t('failModel')); } redo.disabled = false; } }, t('redo'));
+    const name = h('input', { id: 'ename', value: p.name, placeholder: t('nameless'), autocomplete: 'off', maxLength: 40 });
+    const dlg = h('dialog.edit', { 'aria-label': t('editT') }, h('div.pane', {}, svg), h('div.side', {}, h('h2', { tabIndex: -1, autofocus: true }, t('editT')), h('label', { htmlFor: 'ename' }, t('name')), name, h('p', {}, t('editHelp')), chips, lab, size, h('div.row', {}, redo, alt), h('div.row.end', {}, h('button.btn', { onclick: () => dlg.close('') }, t('cancel')), h('button.btn', { onclick: () => { test = true; dlg.close('y'); } }, t('tryOne')), h('button.btn.go', { onclick: () => dlg.close('y') }, t('done')))));
+    dlg.onclose = () => { dlg.remove(); ok(dlg.returnValue === 'y' ? { name: name.value.trim(), parts: parts.map(c => ({ k: c.k, x: Math.round(c.x), y: Math.round(c.y), r: Math.round(c.r * 10) / 10 })), faces, ready: true, test } : null); };
+    document.body.append(dlg); draw(); dlg.showModal(); dlg.scrollTop = 0;
+  });
+}

@@ -1,0 +1,9 @@
+// 연습용 얼굴. AI로 만든 그림으로 실제 사람이 아니고, 이름은 지어낸 것이다. 부위는 find.js로 찾아 적어 둔 값이다.
+export const SAMPLES = [
+  { id: 'a1', file: 'a1.jpg', name: { ko: '나연습', en: 'Prac Tice' }, w: 640, h: 768, parts: [{ k: 'brow', x: 243, y: 247, r: 22.5 }, { k: 'nose', x: 321, y: 368, r: 28.7 }, { k: 'mouth', x: 323, y: 421, r: 33.7 }, { k: 'eye1', x: 258, y: 294, r: 30 }, { k: 'eye2', x: 382, y: 291, r: 30 }] },
+  { id: 'a2', file: 'a2.jpg', name: { ko: '한번더', en: 'Juan Moore' }, w: 640, h: 768, parts: [{ k: 'brow', x: 386, y: 238, r: 20 }, { k: 'nose', x: 320, y: 346, r: 25.5 }, { k: 'mouth', x: 322, y: 391, r: 30 }, { k: 'eye1', x: 265, y: 278, r: 26.6 }, { k: 'eye2', x: 376, y: 276, r: 26.6 }] },
+  { id: 'a3', file: 'a3.jpg', name: { ko: '또해봐', en: 'Reese Tart' }, w: 640, h: 768, parts: [{ k: 'brow', x: 241, y: 240, r: 24 }, { k: 'nose', x: 320, y: 370, r: 30.7 }, { k: 'mouth', x: 319, y: 429, r: 36.1 }, { k: 'eye1', x: 257, y: 288, r: 32.1 }, { k: 'eye2', x: 380, y: 288, r: 32.1 }] },
+  { id: 'a4', file: 'a4.jpg', name: { ko: '참잘해', en: 'Nia Lee-Done' }, w: 640, h: 768, parts: [{ k: 'brow', x: 379, y: 204, r: 16.9 }, { k: 'nose', x: 323, y: 290, r: 21.6 }, { k: 'mouth', x: 325, y: 329, r: 25.3 }, { k: 'eye1', x: 276, y: 237, r: 22.5 }, { k: 'eye2', x: 370, y: 234, r: 22.5 }] },
+  { id: 'a5', file: 'a5.jpg', name: { ko: '다맞혀', en: 'Guy Sing' }, w: 640, h: 768, parts: [{ k: 'brow', x: 401, y: 253, r: 21.5 }, { k: 'nose', x: 330, y: 355, r: 27.5 }, { k: 'mouth', x: 331, y: 410, r: 32.3 }, { k: 'eye1', x: 273, y: 285, r: 28.7 }, { k: 'eye2', x: 387, y: 283, r: 28.7 }] },
+  { id: 'a6', file: 'a6.jpg', name: { ko: '재밌네', en: 'Joy Full' }, w: 640, h: 768, parts: [{ k: 'brow', x: 399, y: 248, r: 22 }, { k: 'nose', x: 327, y: 364, r: 28.1 }, { k: 'mouth', x: 327, y: 410, r: 33 }, { k: 'eye1', x: 264, y: 294, r: 29.3 }, { k: 'eye2', x: 387, y: 292, r: 29.3 }] },
+];

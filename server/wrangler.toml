@@ -1,0 +1,16 @@
+name = "gotogether-room"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+# 이 주소에서 연 화면만 받는다(쉼표로 여러 개).
+[vars]
+ORIGINS = "https://issuuta.github.io"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

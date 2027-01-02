@@ -27,15 +27,17 @@ function hub() {
     makeForm({ room, open: async r => { shut(); await use(r); location.hash = 'room'; }, back: () => { location.hash = 'room'; } }),
     h('h2.gh', {}, rt('games')), h('main.games', {}, GAMES.map(g => { const a = h('div.art', { 'aria-hidden': 'true' }); a.innerHTML = g.art || ''; return h('a.game', { href: '#' + g.id }, a, h('div.say', {}, h('h2', {}, g.name[getLang()], ' ', h('small', {}, g.sub[getLang()])), h('p', {}, g.about[getLang()]), h('span.btn', {}, rt('prep')))); })), foot());
 }
+// 게임마다 가진 css는 그 게임을 여는 동안만 켠다. 다른 게임의 모양이 섞이지 않게
+const sheets = dir => { for (const l of document.querySelectorAll('link[href*="/games/"]')) l.media = dir && l.href.includes(`/games/${dir}/`) ? 'all' : 'not all'; }, CSSDIR = { tug: 'ox', same: 'ox' };
 async function route() {
-  const H = location.hash; if (H.startsWith('#j=')) return phone(H.slice(3)); leave?.(); leave = null; const start = auto; auto = false; document.body.classList.toggle('lobbyhud', H === '#room'); if (box.el) box.el.classList.remove('big');
+  const H = location.hash; if (H.startsWith('#j=')) return phone(H.slice(3)); leave?.(); leave = null; sheets(); const start = auto; auto = false; document.body.classList.toggle('lobbyhud', H === '#room'); if (box.el) box.el.classList.remove('big');
   const id = H.slice(1), g = GAMES.find(g => g.id === id) || (!RELAY && /^[a-z]{2,12}$/.test(id) && !['room', 'score'].includes(id) && { id, name: { ko: id, en: id }, load: () => import(`./games/${id}/game.js`) }); // 서버를 켜기 전에는 목록에 없는 만드는 중인 게임도 주소(#song)로 열어 볼 수 있다
    room?.enter(g ? g.id : null, g ? g.name[getLang()] : ''); box.el && (box.el.hidden = !['#room', '#score'].includes(H) && !g);
   if (H === '#room' && room) { document.title = t('name'); leave = lobby(app, room, { home: () => back('#', t('hub')), langs, close: () => { shut(); location.hash = ''; } }); return; }
   if (H === '#score' && room) { document.title = t('name'); leave = score(app, room, { home: () => back('#room', t('home')), langs, lobby: () => { location.hash = 'room'; } }); return; }
   if (!g) return hub(); app.className = 'wait'; app.replaceChildren(h('p', {}, t('loading')));
   try {
-    const m = await g.load(); if (location.hash !== H) return;
+    const m = await g.load(); if (location.hash !== H) return; sheets(CSSDIR[g.id] || g.id);
     // 게임에 주는 것: room(방, 없을 수 있음), start(순서에서 바로 시작), needRoom()(방이 없으면 QR 없는 방을 만들어 줌), done()(점수판으로), hud(문서)(다른 창에 QR 붙이기)
     leave = await m.open(app, { langs, foot, room, start, home: () => back(room ? '#room' : '#', t(room ? 'home' : 'hub')), lobby: () => { location.hash = room ? 'room' : ''; }, done: () => { location.hash = room ? 'score' : ''; }, hud: D => room ? hud(room, D) : none,
       needRoom: async o => { if (!room) { const { newRoom } = await import('./lib/room.js'); await use(newRoom({ mode: 'local', ...o })); room.enter(g.id, g.name[getLang()]); } return room; } });

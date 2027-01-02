@@ -15,7 +15,7 @@ export class YT {
   }
   // 오래 걸릴 때: 광고면 재생 위치가 움직인다. 아무것도 안 움직이면 처음 알림을 놓친 것일 수 있어 한 번 더 부른다(못 트는 영상이면 그때 알려 온다)
   #slow(retry) {
-    if (this.want !== 'cue') return; this.#set(this.alive ? 'ad' : 'net'); if (this.alive && !this.moved && retry) { this.st = -1; this.cmd('mute'); this.cmd('loadVideoById', { videoId: this.id, startSeconds: this.at }); }
+    if (this.want !== 'cue') return; this.#set(this.alive ? 'ad' : 'net'); if (this.alive && !this.moved && retry) { this.st = -1; this.cmd('mute'); this.cmd('loadVideoById', { videoId: this.id, startSeconds: this.at }); this.w1 = setTimeout(() => this.want === 'cue' && !this.moved && this.st !== 1 && this.#set('net'), 14000); } // 그래도 재생 위치가 꿈쩍하지 않으면 막힌 것으로 본다
     else if (!this.alive) this.w1 = setTimeout(() => this.want === 'cue' && this.alive && this.#set('ad'), 3000);
   }
   #frame() {
